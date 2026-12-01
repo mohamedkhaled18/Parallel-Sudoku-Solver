@@ -1,0 +1,175 @@
+
+package Project;
+
+import javax.swing.*;
+import java.awt.*;
+import java.io.*;
+
+public class SudokuGUI extends JFrame {
+
+    private JTextField[][] cells = new JTextField[SudokoBoard.TOTALROWS][SudokoBoard.TOTALCOLS];
+    private SudokoBoard puzzle = null;
+
+    private void displaySolution(SudokoBoard solution) {
+        for (int i = 0; i < SudokoBoard.TOTALROWS; i++) {
+            for (int j = 0; j < SudokoBoard.TOTALCOLS; j++) {
+
+                int number = solution.get(i, j);
+
+                cells[i][j].setText(number == 0 ? "" : String.valueOf(number));
+
+                if (puzzle.get(i, j) == 0) {
+                    cells[i][j].setForeground(Color.BLUE);
+                } else {
+                    cells[i][j].setForeground(Color.BLACK);
+                }
+            }
+        }
+    }
+
+    public SudokuGUI() {
+        setTitle("Sudoku Solver");
+        setSize(600, 700);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        setLayout(new BorderLayout());
+
+        JPanel gridPanel = new JPanel(new GridLayout(SudokoBoard.TOTALROWS, SudokoBoard.TOTALCOLS));
+
+        for (int row = 0; row < SudokoBoard.TOTALROWS; row++) {
+            for (int col = 0; col < SudokoBoard.TOTALCOLS; col++) {
+
+                cells[row][col] = new JTextField();
+
+                cells[row][col].setHorizontalAlignment(
+                        JTextField.CENTER);
+
+                cells[row][col].setFont(
+                        new Font("Arial", Font.PLAIN, 24));
+
+                int top = (row % 3 == 0) ? 2 : 1;
+                int left = (col % 3 == 0) ? 2 : 1;
+                int bottom = (row == 8) ? 2 : 1;
+                int right = (col == 8) ? 2 : 1;
+
+                cells[row][col].setBorder(
+                        BorderFactory.createMatteBorder(
+                                top, left, bottom, right, Color.BLACK));
+
+                gridPanel.add(cells[row][col]);
+            }
+        }
+
+        add(gridPanel, BorderLayout.CENTER);
+
+        JPanel buttonPanel = new JPanel();
+
+        JButton sequentialButton = new JButton("Solve Sequential");
+        JButton parallelButton = new JButton("Solve Parallel");
+        JButton loadTestCaseButton = new JButton("Load test case");
+        JButton clearButton = new JButton("Clear");
+
+        buttonPanel.add(sequentialButton);
+        buttonPanel.add(parallelButton);
+        buttonPanel.add(loadTestCaseButton);
+        buttonPanel.add(clearButton);
+
+        add(buttonPanel, BorderLayout.SOUTH);
+
+        // actions
+
+        loadTestCaseButton.addActionListener(e -> {
+            JFileChooser chooser = new JFileChooser("Project\\Tests");
+
+            int result = chooser.showOpenDialog(this);
+
+            if (result == JFileChooser.APPROVE_OPTION) {
+                try {
+                    File selectedFile = chooser.getSelectedFile();
+                    SudokoIO io = new SudokoIO(selectedFile.getAbsolutePath());
+                    puzzle = new SudokoBoard(io.getBoard());
+                } catch (IOException | IllegalArgumentException ex) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            ex.getMessage(),
+                            "Loading Error",
+                            JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                displaySolution(puzzle);
+            }
+
+        });
+
+        sequentialButton.addActionListener(e -> {
+
+            if (puzzle == null) {
+                JOptionPane.showMessageDialog(this, "Load a puzzle first!");
+                return;
+            }
+
+            long start = System.nanoTime();
+
+            SudokoBoard board = puzzle.clone();
+            SudokoBoard solution = new SequentialSudokoSolver(board).solve();
+
+            long end = System.nanoTime();
+
+            if (solution == null) {
+                JOptionPane.showMessageDialog(this, "No solution exists!");
+                return;
+            }
+
+            displaySolution(solution);
+
+            double time = (end - start) / 1_000_000.0;
+
+            JOptionPane.showMessageDialog(this, String.format("Solved in %.4f ms", time));
+
+        });
+
+        parallelButton.addActionListener(e -> {
+            if (puzzle == null) {
+                JOptionPane.showMessageDialog(this, "Load a puzzle first!");
+                return;
+            }
+
+            long start = System.nanoTime();
+
+            SudokoBoard board = puzzle.clone();
+            SudokoBoard solution = new ParallelSudokoSolver(board, 1).solve();
+
+            long end = System.nanoTime();
+
+            if (solution == null) {
+                JOptionPane.showMessageDialog(this, "No solution exists!");
+                return;
+            }
+
+            displaySolution(solution);
+
+            double time = (end - start) / 1_000_000.0;
+
+            JOptionPane.showMessageDialog(this, String.format("Solved in %.4f ms", time));
+        });
+
+        clearButton.addActionListener(e -> {
+            puzzle = null;
+
+            for (int i = 0; i < SudokoBoard.TOTALROWS; i++) {
+                for (int j = 0; j < SudokoBoard.TOTALCOLS; j++) {
+                    cells[i][j].setText("");
+                    cells[i][j].setForeground(Color.BLACK);
+                }
+            }
+        });
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            SudokuGUI gui = new SudokuGUI();
+            gui.setVisible(true);
+        });
+    }
+}
