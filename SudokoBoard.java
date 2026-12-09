@@ -23,7 +23,7 @@ public class SudokoBoard {
             }
         }
 
-        this.board = board;
+        this.board = copyBoard(board);
 
         if (!isBoardValid()) {
             throw new IllegalArgumentException("Invalid Sudoku puzzle!");
@@ -83,19 +83,12 @@ public class SudokoBoard {
     }
 
     public boolean isBoardValid() {
-        int temp;
         for (int i = 0; i < TOTALROWS; i++) {
             for (int j = 0; j < TOTALCOLS; j++) {
                 if (board[i][j] != 0) {
-                    temp = board[i][j];
-                    board[i][j] = 0;
-
-                    if (!isValid(i, j, temp)) {
-                        board[i][j] = temp;
+                    if (!isValid(i, j, board[i][j])) {
                         return false;
                     }
-
-                    board[i][j] = temp;
                 }
             }
         }
@@ -103,18 +96,21 @@ public class SudokoBoard {
     }
 
     public int[][] getBoard() {
-        return board;
+        return copyBoard(this.board);
     }
 
-    @Override
-    public SudokoBoard clone() {
+    private int[][] copyBoard(int[][] board) {
         int[][] copy = new int[TOTALROWS][];
 
         for (int i = 0; i < TOTALROWS; i++) {
             copy[i] = board[i].clone();
         }
 
-        return new SudokoBoard(copy);
+        return copy;
     }
 
+    @Override
+    public SudokoBoard clone() {
+        return new SudokoBoard(this.board);
+    }
 }

@@ -2,6 +2,10 @@
 package Project;
 
 import javax.swing.*;
+
+import Project.Solver.ParallelSudokoSolver;
+import Project.Solver.SequentialSudokoSolver;
+
 import java.awt.*;
 import java.io.*;
 
