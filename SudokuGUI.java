@@ -15,13 +15,14 @@ public class SudokuGUI extends JFrame {
     private SudokoBoard puzzle = null;
 
     private void displaySolution(SudokoBoard solution) {
+        System.out.println();
         for (int i = 0; i < SudokoBoard.TOTALROWS; i++) {
             for (int j = 0; j < SudokoBoard.TOTALCOLS; j++) {
 
                 int number = solution.get(i, j);
 
                 cells[i][j].setText(number == 0 ? "" : String.valueOf(number));
-
+                
                 if (puzzle.get(i, j) == 0) {
                     cells[i][j].setForeground(Color.BLUE);
                 } else {
@@ -29,6 +30,67 @@ public class SudokuGUI extends JFrame {
                 }
             }
         }
+    }
+
+    private boolean isValidCell(String cell) {
+        return cell.length() == 1 && cell.charAt(0) >= '1' && cell.charAt(0) <= '9';
+    }
+
+    private boolean isGUIBoardValid() {
+        int[][] values = new int[SudokoBoard.TOTALROWS][SudokoBoard.TOTALCOLS];
+        boolean isBoardWritten = false;
+
+        for (int i = 0; i < SudokoBoard.TOTALROWS; i++) {
+            for (int j = 0; j < SudokoBoard.TOTALCOLS; j++) {
+                String cell = cells[i][j].getText().trim();
+
+                if (cell.isEmpty()) {
+                    values[i][j] = 0;
+                    continue;
+                }
+                isBoardWritten = true;
+
+                if (!isValidCell(cell)) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Invalid input! Enter numbers from 1 to 9 only.",
+                            "Input Error",
+                            JOptionPane.ERROR_MESSAGE);
+                    cells[i][j].requestFocus();
+                    return false;
+                }
+                values[i][j] = Integer.parseInt(cell);
+            }
+        }
+
+        if (!isBoardWritten) {
+            JOptionPane.showMessageDialog(this,"Please enter or load a Sudoku puzzle first!");
+            return false;
+        }
+
+        SudokoBoard board;
+
+        try {
+            board = new SudokoBoard(values);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Invalid Sudoku puzzle! There are conflicting numbers.",
+                    "Input Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+
+        if (board.isComplete()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "The puzzle is already solved!");
+            return false;
+        }
+
+        puzzle = board;
+
+        return true;
     }
 
     public SudokuGUI() {
@@ -107,12 +169,8 @@ public class SudokuGUI extends JFrame {
         });
 
         sequentialButton.addActionListener(e -> {
-
-            if (puzzle == null) {
-                JOptionPane.showMessageDialog(this, "Load a puzzle first!");
+            if (!isGUIBoardValid())
                 return;
-            }
-
             long start = System.nanoTime();
 
             SudokoBoard board = puzzle.clone();
@@ -134,10 +192,8 @@ public class SudokuGUI extends JFrame {
         });
 
         parallelButton.addActionListener(e -> {
-            if (puzzle == null) {
-                JOptionPane.showMessageDialog(this, "Load a puzzle first!");
+            if (!isGUIBoardValid())
                 return;
-            }
 
             long start = System.nanoTime();
 

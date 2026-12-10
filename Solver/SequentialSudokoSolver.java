@@ -3,7 +3,7 @@ package Project.Solver;
 import java.util.concurrent.atomic.AtomicBoolean;
 import Project.SudokoBoard;
 
-public class SequentialSudokoSolver implements SudokoSolver {
+public class SequentialSudokoSolver implements SudokoSolverInterface {
 
     private SudokoBoard board;
     private AtomicBoolean solved;

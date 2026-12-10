@@ -2,7 +2,6 @@
 package Project;
 
 import java.io.*;
-import java.io.*;
 import java.util.Scanner;
 
 public class SudokoIO {
@@ -10,7 +9,7 @@ public class SudokoIO {
     private int[][] board;
 
     public SudokoIO(int[][] board) {
-        this.board = board;
+        this.board = SudokoBoard.copyBoard(board);
     }
 
     public SudokoIO(String puzzleFilename) throws IOException {
@@ -41,7 +40,7 @@ public class SudokoIO {
     }
 
     public int[][] getBoard() {
-        return board;
+        return SudokoBoard.copyBoard(board);
     }
 
     public void printBoard() {

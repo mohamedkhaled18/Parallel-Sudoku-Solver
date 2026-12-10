@@ -2,6 +2,6 @@ package Project.Solver;
 
 import Project.SudokoBoard;
 
-public interface SudokoSolver {
+public interface SudokoSolverInterface {
     public SudokoBoard solve();
 }

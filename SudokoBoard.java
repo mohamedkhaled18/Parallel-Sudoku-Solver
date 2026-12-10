@@ -40,19 +40,19 @@ public class SudokoBoard {
 
     public boolean isValid(int row, int col, int value) {
 
-        // Iteration Row
+        // iteration row
         for (int i = 0; i < TOTALCOLS; i++) {
             if (this.board[row][i] == value && i != col)
                 return false;
         }
 
-        // Iteration Col
+        // iteration col
         for (int j = 0; j < TOTALROWS; j++) {
             if (this.board[j][col] == value && j != row)
                 return false;
         }
 
-        // Iteration in the same grid
+        // iteration in the same grid
         int start_box_X = col / 3;
         int start_box_Y = row / 3;
 
@@ -66,7 +66,6 @@ public class SudokoBoard {
     }
 
     public int[] isEmpty() {
-        // Not empty only
         for (int i = 0; i < TOTALROWS; i++) {
             for (int j = 0; j < TOTALCOLS; j++) {
                 if (board[i][j] == 0) {
@@ -99,10 +98,18 @@ public class SudokoBoard {
         return copyBoard(this.board);
     }
 
-    private int[][] copyBoard(int[][] board) {
+    public static int[][] copyBoard(int[][] board) {
+        if (board == null || board.length != TOTALROWS) {
+            throw new IllegalArgumentException("Invalid Sudoku dimensions");
+        }
+
         int[][] copy = new int[TOTALROWS][];
 
         for (int i = 0; i < TOTALROWS; i++) {
+            if (board[i] == null || board[i].length != TOTALCOLS) {
+                throw new IllegalArgumentException("Invalid Sudoku dimensions");
+            }
+
             copy[i] = board[i].clone();
         }
 

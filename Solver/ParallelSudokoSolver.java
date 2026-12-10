@@ -9,7 +9,7 @@ import Project.SudokoBoard;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ParallelSudokoSolver implements SudokoSolver {
+public class ParallelSudokoSolver implements SudokoSolverInterface {
 
     private static class SudokuTask extends RecursiveTask<SudokoBoard> {
 
@@ -28,7 +28,8 @@ public class ParallelSudokoSolver implements SudokoSolver {
         @Override
         protected SudokoBoard compute() {
 
-            if (solved.get()) return null;
+            if (solved.get())
+                return null;
 
             if (threshold <= depth) {
                 return new SequentialSudokoSolver(board, solved).solve();
@@ -63,14 +64,17 @@ public class ParallelSudokoSolver implements SudokoSolver {
                 task.fork();
             }
 
+            SudokoBoard solution = null;
+
             for (SudokuTask task : tasks) {
                 SudokoBoard result = task.join();
-                if (result != null) {
-                    return result;
+
+                if (result != null && solution == null) {
+                    solution = result;
                 }
             }
 
-            return null;
+            return solution;
         }
     }
 
