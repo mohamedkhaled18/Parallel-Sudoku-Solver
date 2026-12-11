@@ -1,5 +1,5 @@
 
-package Project;
+package Project.src;
 
 import java.io.*;
 import java.util.Scanner;

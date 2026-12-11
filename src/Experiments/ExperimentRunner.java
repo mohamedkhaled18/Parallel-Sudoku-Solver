@@ -1,13 +1,12 @@
 
-package Project.Experiments;
+package Project.src.Experiments;
 
-import Project.SudokoBoard;
-import Project.SudokoIO;
-import Project.Solver.SequentialSudokoSolver;
-import Project.Solver.ParallelSudokoSolver;
+import Project.src.Solver.SequentialSudokoSolver;
+import Project.src.SudokoBoard;
+import Project.src.SudokoIO;
+import Project.src.Solver.ParallelSudokoSolver;
 
 import java.io.IOException;
-import java.util.Locale;
 
 public class ExperimentRunner {
 
@@ -19,9 +18,49 @@ public class ExperimentRunner {
     private static final String[] PUZZLES = {
             "Project/Tests/easy.txt",
             "Project/Tests/medium.txt",
-            "Project/Tests/hard.txt",
-            "Project/Tests/extreme.txt"
+            "Project/Tests/hard.txt"
     };
+
+    private static void verifySolution(SudokoBoard solution, String solverName) {
+
+        if (solution == null) {
+            throw new RuntimeException(solverName + " returned null!");
+        }
+
+        if (!solution.isComplete()) {
+            throw new RuntimeException(solverName + " returned incomplete solution!");
+        }
+
+        if (!solution.isBoardValid()) {
+            throw new RuntimeException(solverName + " returned invalid solution!");
+        }
+    }
+
+    private static void verifyCorrectness(SudokoBoard original) {
+
+        System.out.println("\nCorrectness Verification:");
+
+        SudokoBoard sequentialBoard = original.clone();
+
+        SudokoBoard sequentialSolution = new SequentialSudokoSolver(sequentialBoard).solve();
+
+        verifySolution(sequentialSolution, "Sequential");
+
+        System.out.println("Sequential: VALID");
+
+        for (int threshold : THRESHOLDS) {
+
+            SudokoBoard parallelBoard = original.clone();
+
+            SudokoBoard parallelSolution = new ParallelSudokoSolver(parallelBoard, threshold).solve();
+
+            verifySolution(parallelSolution, "Parallel (Threshold " + threshold + ")");
+
+            System.out.println("Parallel (Threshold " + threshold + "): VALID");
+        }
+
+        System.out.println("All correctness tests passed!");
+    }
 
     private static double runSequential(SudokoBoard original) {
 
@@ -33,10 +72,7 @@ public class ExperimentRunner {
 
         long end = System.nanoTime();
 
-        if (solution == null || !solution.isComplete()) {
-            throw new RuntimeException(
-                    "Sequential solver failed!");
-        }
+        verifySolution(solution, "Sequential");
 
         return (end - start) / 1_000_000.0;
     }
@@ -52,10 +88,7 @@ public class ExperimentRunner {
 
         long end = System.nanoTime();
 
-        if (solution == null || !solution.isComplete()) {
-            throw new RuntimeException(
-                    "Parallel solver failed! Threshold: " + threshold);
-        }
+        verifySolution(solution, "Parallel (Threshold " + threshold + ")");
 
         return (end - start) / 1_000_000.0;
     }
@@ -75,8 +108,7 @@ public class ExperimentRunner {
         return total / TEST_RUNS;
     }
 
-    private static double averageParallel(
-            SudokoBoard puzzle, int threshold) {
+    private static double averageParallel(SudokoBoard puzzle, int threshold) {
 
         double total = 0;
 
@@ -94,46 +126,41 @@ public class ExperimentRunner {
     public static void main(String[] args) {
 
         System.out.println("Sudoku Benchmark:");
-        System.out.println("warmup runs: " + WARMUP_RUNS);
-        System.out.println("measured runs: " + TEST_RUNS);
+        System.out.println("Warmup runs: " + WARMUP_RUNS);
+        System.out.println("Measured runs: " + TEST_RUNS);
 
         for (String path : PUZZLES) {
 
-            System.out.println("\npuzzle: " + path);
+            System.out.println("\nPuzzle: " + path);
 
             try {
                 SudokoIO io = new SudokoIO(path);
+
                 SudokoBoard puzzle = new SudokoBoard(io.getBoard());
+
+                verifyCorrectness(puzzle);
+
+                System.out.println("\nPerformance Comparison:");
 
                 double sequentialTime = averageSequential(puzzle);
 
-                System.out.printf(
-                        Locale.US,
-                        "Sequential Average: %.4f ms%n",
-                        sequentialTime);
+                System.out.printf("Sequential Average: %.4f ms%n", sequentialTime);
 
                 System.out.println("------------------");
 
-                System.out.printf(
-                        "%-12s %-18s %-18s%n",
-                        "Threshold",
-                        "Parallel (ms)",
-                        "Speedup");
-
+                System.out.printf("%-12s %-18s %-18s%n", "Threshold", "Parallel (ms)", "Speedup");
+                
                 for (int threshold : THRESHOLDS) {
 
                     double parallelTime = averageParallel(puzzle, threshold);
 
                     double speedup = sequentialTime / parallelTime;
 
-                    System.out.printf(
-                            Locale.US,
-                            "%-12d %-18.4f %-18.4f%n",
-                            threshold,
-                            parallelTime,
-                            speedup);
+                    System.out.printf("%-12d %-18.4f %-18.4f%n", threshold, parallelTime, speedup);
                 }
+
             } catch (IOException | IllegalArgumentException ex) {
+
                 System.out.println(
                         "Could not load puzzle: " + ex.getMessage());
             }

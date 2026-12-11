@@ -1,7 +1,8 @@
-package Project.Solver;
+package Project.src.Solver;
 
 import java.util.concurrent.atomic.AtomicBoolean;
-import Project.SudokoBoard;
+
+import Project.src.SudokoBoard;
 
 public class SequentialSudokoSolver implements SudokoSolverInterface {
 
