@@ -8,17 +8,17 @@ public class SudokoBoard {
 
     public SudokoBoard(int[][] board) {
         if (board == null || board.length != TOTALROWS) {
-            throw new IllegalArgumentException("Invalid Sudoku dimensions!");
+            throw new IllegalArgumentException("Invalid Sudoku dimensions");
         }
 
         for (int i = 0; i < TOTALROWS; i++) {
             if (board[i] == null || board[i].length != TOTALCOLS) {
-                throw new IllegalArgumentException("Invalid Sudoku dimensions!");
+                throw new IllegalArgumentException("Invalid Sudoku dimensions");
             }
 
             for (int j = 0; j < TOTALCOLS; j++) {
                 if (board[i][j] < 0 || board[i][j] > 9) {
-                    throw new IllegalArgumentException("Invalid Sudoku value!");
+                    throw new IllegalArgumentException("Invalid Sudoku value");
                 }
             }
         }
@@ -26,7 +26,7 @@ public class SudokoBoard {
         this.board = copyBoard(board);
 
         if (!isBoardValid()) {
-            throw new IllegalArgumentException("Invalid Sudoku puzzle!");
+            throw new IllegalArgumentException("Invalid Sudoku puzzle");
         }
     }
 

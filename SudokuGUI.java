@@ -22,12 +22,27 @@ public class SudokuGUI extends JFrame {
                 int number = solution.get(i, j);
 
                 cells[i][j].setText(number == 0 ? "" : String.valueOf(number));
-                
+
                 if (puzzle.get(i, j) == 0) {
                     cells[i][j].setForeground(Color.BLUE);
                 } else {
                     cells[i][j].setForeground(Color.BLACK);
                 }
+            }
+        }
+    }
+
+    private void displayPuzzle(SudokoBoard board) {
+
+        for (int i = 0; i < SudokoBoard.TOTALROWS; i++) {
+            for (int j = 0; j < SudokoBoard.TOTALCOLS; j++) {
+
+                int number = board.get(i, j);
+
+                cells[i][j].setText(
+                        number == 0 ? "" : String.valueOf(number));
+
+                cells[i][j].setForeground(Color.BLACK);
             }
         }
     }
@@ -53,7 +68,7 @@ public class SudokuGUI extends JFrame {
                 if (!isValidCell(cell)) {
                     JOptionPane.showMessageDialog(
                             this,
-                            "Invalid input! Enter numbers from 1 to 9 only.",
+                            "Invalid input. Enter numbers from 1 to 9 only.",
                             "Input Error",
                             JOptionPane.ERROR_MESSAGE);
                     cells[i][j].requestFocus();
@@ -64,7 +79,7 @@ public class SudokuGUI extends JFrame {
         }
 
         if (!isBoardWritten) {
-            JOptionPane.showMessageDialog(this,"Please enter or load a Sudoku puzzle first!");
+            JOptionPane.showMessageDialog(this, "Please enter or load a Sudoku puzzle first");
             return false;
         }
 
@@ -75,7 +90,7 @@ public class SudokuGUI extends JFrame {
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Invalid Sudoku puzzle! There are conflicting numbers.",
+                    "Invalid Sudoku puzzle. There are conflicting numbers.",
                     "Input Error",
                     JOptionPane.ERROR_MESSAGE);
             return false;
@@ -84,7 +99,7 @@ public class SudokuGUI extends JFrame {
         if (board.isComplete()) {
             JOptionPane.showMessageDialog(
                     this,
-                    "The puzzle is already solved!");
+                    "The puzzle is already solved");
             return false;
         }
 
@@ -95,7 +110,7 @@ public class SudokuGUI extends JFrame {
 
     public SudokuGUI() {
         setTitle("Sudoku Solver");
-        setSize(600, 700);
+        setSize(700, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -135,11 +150,17 @@ public class SudokuGUI extends JFrame {
         JButton parallelButton = new JButton("Solve Parallel");
         JButton loadTestCaseButton = new JButton("Load test case");
         JButton clearButton = new JButton("Clear");
+        JComboBox<SudokuBoardGenerator.Difficulty> difficultyBox = new JComboBox<>(
+                SudokuBoardGenerator.Difficulty.values());
+
+        JButton generateButton = new JButton("Generate");
 
         buttonPanel.add(sequentialButton);
         buttonPanel.add(parallelButton);
         buttonPanel.add(loadTestCaseButton);
         buttonPanel.add(clearButton);
+        buttonPanel.add(difficultyBox);
+        buttonPanel.add(generateButton);
 
         add(buttonPanel, BorderLayout.SOUTH);
 
@@ -179,7 +200,7 @@ public class SudokuGUI extends JFrame {
             long end = System.nanoTime();
 
             if (solution == null) {
-                JOptionPane.showMessageDialog(this, "No solution exists!");
+                JOptionPane.showMessageDialog(this, "No solution exists");
                 return;
             }
 
@@ -203,7 +224,7 @@ public class SudokuGUI extends JFrame {
             long end = System.nanoTime();
 
             if (solution == null) {
-                JOptionPane.showMessageDialog(this, "No solution exists!");
+                JOptionPane.showMessageDialog(this, "No solution exists");
                 return;
             }
 
@@ -222,6 +243,26 @@ public class SudokuGUI extends JFrame {
                     cells[i][j].setText("");
                     cells[i][j].setForeground(Color.BLACK);
                 }
+            }
+        });
+
+        generateButton.addActionListener(e -> {
+
+            SudokuBoardGenerator.Difficulty difficulty = (SudokuBoardGenerator.Difficulty) difficultyBox
+                    .getSelectedItem();
+
+            try {
+                puzzle = SudokuBoardGenerator.generate(difficulty);
+
+                displayPuzzle(puzzle);
+
+            } catch (RuntimeException ex) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Failed to generate Sudoku: " + ex.getMessage(),
+                        "Generation Error",
+                        JOptionPane.ERROR_MESSAGE);
             }
         });
     }
