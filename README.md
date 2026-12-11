@@ -44,8 +44,8 @@ A Java-based Sudoku solver implementing sequential backtracking and parallel sea
 
 The benchmark compares sequential and parallel execution using multiple Sudoku puzzles and different parallelization thresholds.
 
-For detailed experimental results, methodology, and analysis, see `Project_Report.pdf`.
+For detailed experimental results, methodology, and analysis, see [Project Report](projectReport.md).
 
 ## Project Report
 
-The complete project report is provided separately in `Project_Report.pdf`.
+The complete project report is provided separately in [Project Report](projectReport.md).

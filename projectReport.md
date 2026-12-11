@@ -1,5 +1,4 @@
 # Parallel Sudoku Solver
-## Project Report
 
 ## 1. Introduction
 
